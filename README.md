@@ -23,6 +23,7 @@ err := users.Init()
 | `Public` | `[]string` | `display_name`, `photo`, `bio`: what other signed-in users see |
 | `Admin` | `gin.HandlerFunc` | none = no admin routes |
 | `Check` | `func(u *User) error` | none; the error is shown to the user |
+| `UI` | `Frontend` | none; `userui.New(userui.Config{})` |
 | `Logger` | `*slog.Logger` | `slog.Default()` |
 
 | `Field` | Type | Default |

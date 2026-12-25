@@ -52,6 +52,11 @@ type Field struct {
 	Index    bool   // true -> faster search, Max 700 at most
 }
 
+// Frontend [Interface]: mounts the pages; public are the fields that other users see.
+type Frontend interface {
+	Mount(router gin.IRouter, api, login string, public []string) error
+}
+
 // Config [Public]: settings and dependencies.
 type Config struct {
 	Router  gin.IRouter           // r, or nil -> no routes
@@ -64,6 +69,7 @@ type Config struct {
 	Public  []string              // []string{"display_name", "photo", "bio"} (default), what other users see
 	Admin   gin.HandlerFunc       // perms.Require("users", "manage"), or nil -> no admin routes
 	Check   func(u *User) error   // own rules, the error is shown to the user
+	UI      Frontend              // userui.New(userui.Config{}), or nil -> no pages
 	Logger  *slog.Logger          // slog.Default() (default)
 }
 
@@ -159,6 +165,13 @@ func (m *Module) Init() error {
 		r.GET("/:id/all", c.Admin, m.handleGet)
 		r.PUT("/:id", c.Admin, m.handleSave)
 		r.DELETE("/:id", c.Admin, m.handleDelete)
+	}
+	if c.UI != nil {
+		login := "/login"
+		if auth, ok := c.Auth.(*authapi.Module); ok {
+			login = auth.Routes.LoginPage
+		}
+		return c.UI.Mount(c.Router, c.Prefix, login, c.Public)
 	}
 	return nil
 }
