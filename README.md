@@ -20,7 +20,7 @@ err := users.Init()
 | `Table` | `string` | `"nz_user_details"` |
 | `Prefix` | `string` | `"/api/users"` |
 | `Fields` | `[]userapi.Field` | none; your own text fields |
-| `Public` | `[]string` | `display_name`, `photo`, `bio`: what other signed-in users see |
+| `Public` | `[]string` | `display_name`, `photo`, `cover`, `bio`: what other signed-in users see |
 | `Admin` | `gin.HandlerFunc` | none = no admin routes |
 | `Check` | `func(u *User) error` | none; the error is shown to the user |
 | `UI` | `Frontend` | none; `userui.New(userui.Config{})` |
@@ -80,7 +80,7 @@ authapi.Config{
 | `PUT` | `/api/users/:id` | admin: details |
 | `DELETE` | `/api/users/:id` | admin: `204` |
 
-Fields: `first_name` `last_name` `display_name` `phone` `birthday` `gender` `photo` `bio` `language` `time_zone` `fields`.
+Fields: `first_name` `last_name` `display_name` `phone` `birthday` `gender` `photo` `cover` `bio` `language` `time_zone` `fields`.
 
 ## Limits
 

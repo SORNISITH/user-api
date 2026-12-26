@@ -36,6 +36,7 @@ type User struct {
 	Birthday    string            `json:"birthday" db:"birthday,size=10"` // "2000-12-31"
 	Gender      string            `json:"gender" db:"gender,size=30"`
 	Photo       string            `json:"photo" db:"photo,size=500"` // ID from file-api, "/path" or "https://..."
+	Cover       string            `json:"cover" db:"cover,size=500"` // wide picture on top, like Photo
 	Bio         string            `json:"bio" db:"bio,size=1000"`
 	Language    string            `json:"language" db:"language,size=35"`   // "km", "en-US"
 	TimeZone    string            `json:"time_zone" db:"time_zone,size=64"` // "Asia/Phnom_Penh"
@@ -66,7 +67,7 @@ type Config struct {
 	Table   string                // "nz_user_details" (default)
 	Prefix  string                // "/api/users" (default)
 	Fields  []Field               // []userapi.Field{{Name: "company", Max: 100}}
-	Public  []string              // []string{"display_name", "photo", "bio"} (default), what other users see
+	Public  []string              // []string{"display_name", "photo", "cover", "bio"} (default), what other users see
 	Admin   gin.HandlerFunc       // perms.Require("users", "manage"), or nil -> no admin routes
 	Check   func(u *User) error   // own rules, the error is shown to the user
 	UI      Frontend              // userui.New(userui.Config{}), or nil -> no pages
@@ -110,7 +111,7 @@ func New(config Config) *Module {
 		config.Prefix = "/api/users"
 	}
 	if config.Public == nil {
-		config.Public = []string{"display_name", "photo", "bio"}
+		config.Public = []string{"display_name", "photo", "cover", "bio"}
 	}
 	if config.Logger == nil {
 		config.Logger = slog.Default()
@@ -288,7 +289,7 @@ func (m *Module) quoted() []string {
 
 // values [Private]: returns the values in the order of the columns.
 func (m *Module) values(u *User) []any {
-	values := []any{u.ID, u.FirstName, u.LastName, u.DisplayName, u.Phone, u.Birthday, u.Gender, u.Photo, u.Bio, u.Language, u.TimeZone, u.CreatedAt, u.UpdatedAt}
+	values := []any{u.ID, u.FirstName, u.LastName, u.DisplayName, u.Phone, u.Birthday, u.Gender, u.Photo, u.Cover, u.Bio, u.Language, u.TimeZone, u.CreatedAt, u.UpdatedAt}
 	for _, f := range m.config.Fields {
 		values = append(values, u.Fields[f.Name])
 	}
@@ -310,7 +311,7 @@ func (m *Module) read(ctx context.Context, db database, where string, args ...an
 	users := []User{}
 	for rows.Next() {
 		u, own := User{Fields: map[string]string{}}, make([]string, len(m.config.Fields))
-		into := []any{&u.ID, &u.FirstName, &u.LastName, &u.DisplayName, &u.Phone, &u.Birthday, &u.Gender, &u.Photo, &u.Bio, &u.Language, &u.TimeZone, &u.CreatedAt, &u.UpdatedAt}
+		into := []any{&u.ID, &u.FirstName, &u.LastName, &u.DisplayName, &u.Phone, &u.Birthday, &u.Gender, &u.Photo, &u.Cover, &u.Bio, &u.Language, &u.TimeZone, &u.CreatedAt, &u.UpdatedAt}
 		for i := range own {
 			into = append(into, &own[i])
 		}
@@ -341,7 +342,7 @@ func (m *Module) check(u *User) error {
 		max  int
 	}{
 		{"first_name", &u.FirstName, 100}, {"last_name", &u.LastName, 100}, {"display_name", &u.DisplayName, 100}, {"phone", &u.Phone, 30}, {"birthday", &u.Birthday, 10},
-		{"gender", &u.Gender, 30}, {"photo", &u.Photo, 500}, {"bio", &u.Bio, 1000}, {"language", &u.Language, 35}, {"time_zone", &u.TimeZone, 64},
+		{"gender", &u.Gender, 30}, {"photo", &u.Photo, 500}, {"cover", &u.Cover, 500}, {"bio", &u.Bio, 1000}, {"language", &u.Language, 35}, {"time_zone", &u.TimeZone, 64},
 	} {
 		if *f.text = clean(*f.text); len([]rune(*f.text)) > f.max {
 			return refuse("%s: %d characters at most", f.name, f.max)
@@ -379,6 +380,7 @@ func (m *Module) check(u *User) error {
 		{u.Language, language, "language: use a code like km or en-US"},
 		{u.TimeZone, timeZone, "time_zone: use a name like Asia/Phnom_Penh"},
 		{u.Photo, photo, "photo: use a file ID, a /path or an https:// address"},
+		{u.Cover, photo, "cover: use a file ID, a /path or an https:// address"},
 	} {
 		if f.text != "" && !f.pattern.MatchString(f.text) {
 			return refuse("%s", f.message)

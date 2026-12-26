@@ -115,7 +115,7 @@ func TestUsers(t *testing.T) {
 		}
 
 		_, _, view := do("b", "GET", "/a", "", 200)
-		if view != `{"bio":"100% _me_","display_name":"សុខ","id":"a","photo":"ABC123"}` {
+		if view != `{"bio":"100% _me_","cover":"","display_name":"សុខ","id":"a","photo":"ABC123"}` {
 			t.Error("others see: ", view)
 		}
 		for _, admin := range [][2]string{{"GET", ""}, {"GET", "/a/all"}, {"PUT", "/a"}, {"DELETE", "/a"}} {
