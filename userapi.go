@@ -396,14 +396,7 @@ func (m *Module) check(u *User) error {
 
 // sql [Private]: sets the table name and the placeholders of the database.
 func (m *Module) sql(query string) string {
-	query = strings.ReplaceAll(query, "{t}", m.config.Table)
-	if m.config.Dialect != "postgres" {
-		return query
-	}
-	for n := 1; strings.Contains(query, "?"); n++ {
-		query = strings.Replace(query, "?", "$"+strconv.Itoa(n), 1)
-	}
-	return query
+	return dbtable.SQL(m.config.Dialect, strings.ReplaceAll(query, "{t}", m.config.Table))
 }
 
 // answer [Private]: writes the value, or the error.
