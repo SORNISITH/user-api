@@ -1,5 +1,7 @@
 # user-api: Details of users
 
+**[Example](https://sornisith.github.io/example/user-api)**
+
 Saves name, phone, birthday, photo and your own fields for each user. Email and password stay in `auth-api`. The table is made at the start, and new fields become new columns. Works with SQLite, PostgreSQL and MySQL.
 
 ## Configuration
